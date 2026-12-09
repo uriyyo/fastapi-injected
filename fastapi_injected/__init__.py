@@ -9,6 +9,7 @@ from .ctx import (
     UnboundContextError,
     UnsetContextValueError,
     injection_ctx,
+    lifespan_ctx,
     set_default_app,
     synthetic_request,
 )
@@ -42,6 +43,7 @@ __all__ = [
     "bind_deps",
     "inject",
     "injection_ctx",
+    "lifespan_ctx",
     "override_app",
     "push_overrides",
     "resolve",

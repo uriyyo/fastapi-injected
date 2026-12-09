@@ -21,7 +21,7 @@ from starlette.types import ASGIApp, ExceptionHandler, Lifespan, Message, Receiv
 from ._cache import ContextCache
 from ._errors import InjectedError
 from ._fastapi_compat import INNER_ASTACK_KEY, patch_fastapi, solve_generator
-from .ctx import injection_ctx, set_default_app
+from .ctx import injection_ctx, lifespan_states, set_default_app
 from .deps import DependencyResolutionError
 from .types import BoundConnection, DependencyCache, HasDependencyOverrides
 
@@ -50,13 +50,14 @@ def _patched_solve_dependencies(base: Callable[..., Any], /) -> Callable[..., An
     @wraps(base)
     async def _solve_dependencies(
         *,
-        request: Request | WebSocket,
+        request: Request | WebSocket | None,
         dependency_cache: DependencyCache | None = None,
         **kwargs: Any,
     ) -> utils.SolvedDependency:
         # a context brought its own cache - it already reads through to the request one,
         # and knows what its overrides make unusable there
-        if not isinstance(dependency_cache, ContextCache):
+        # FastAPI solves lifespan dependencies at startup, with no request
+        if request is not None and not isinstance(dependency_cache, ContextCache):
             if (current_cache := request.scope.get(_DEPENDENCY_CACHE_KEY)) is not None:
                 dependency_cache = current_cache
             elif dependency_cache is None:
@@ -143,11 +144,20 @@ class InjectionMiddleware:
     async def __call__(self, scope: Scope, receive: Receive, send: Send) -> None:
         connection: BoundConnection
 
-        match scope["type"]:
-            case "http":
+        match scope:
+            case {"type": "http"}:
                 connection = Request(scope, _unavailable_receive, _unavailable_send)
-            case "websocket":
+            case {"type": "websocket"}:
                 connection = WebSocket(scope, _unavailable_receive, _unavailable_send)
+            case {"type": "lifespan", "app": app, "state": state}:
+                lifespan_states[app] = state
+
+                try:
+                    await self.app(scope, receive, send)
+                finally:
+                    lifespan_states.pop(app, None)
+
+                return
             case _:
                 await self.app(scope, receive, send)
                 return

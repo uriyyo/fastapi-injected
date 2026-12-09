@@ -135,7 +135,6 @@ async def solve_arguments(
                     dependency_cache=cast(DependencyCache, ctx.cache_for(dependant)),
                     # FastAPI reads the overrides off the provider it is given
                     dependency_overrides_provider=ctx,
-                    # this parameter is deprecated and not used
                     async_exit_stack=cast(AsyncExitStack, None),
                     body=body,
                     embed_body_fields=embed_body_fields,

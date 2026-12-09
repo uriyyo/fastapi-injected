@@ -494,6 +494,17 @@ with set_default_app(test_app):  # only inside the block
 
 A `resolve()` failing inside a route answers with a 422, or closes a websocket: `add_injection` registers `dependency_resolution_handler` unless a handler for `DependencyResolutionError` exists or `handle_resolution_errors=False` is passed.
 
+While the app's lifespan runs, a context opened without a request also sees what the lifespan set up: lifespan dependencies (`Depends(..., scope="lifespan")`) resolve to the instances built at startup, and `request.state` holds the state the lifespan yielded. The state is picked up by `InjectionMiddleware`, which `add_injection(app)` adds.
+
+A worker, a CLI command or a script has no server to run the lifespan. `lifespan_ctx(app)` runs it there - startup on entry, shutdown on exit - and makes `app` the default app inside the block:
+
+```python
+from fastapi_injected import lifespan_ctx
+
+async with lifespan_ctx(app):
+    await job()  # lifespan dependencies and `request.state` are there
+```
+
 The default lives in a context variable, so it reaches the tasks started after it is set: set it at startup, not inside a task that other tasks will not see.
 
 Anything called from the handler — including `@inject`-ed helpers — resolves against the request's cache, so a per-request dependency like a DB session stays a single instance for the whole request. The context is opened by a middleware, so `resolve` also works inside middleware added before it (before routing, `request.scope["route"]` and path params are not available yet).
@@ -556,7 +567,7 @@ The root package is what you need to use the library, and the surface a release 
 | --- | --- |
 | Markers | `Dep`, `DepFactory`, `Arg`, `Given`, `Injected` |
 | Resolving | `inject`, `resolve`, `bind_deps`, `NotNone` |
-| Contexts and overrides | `InjectionContext`, `injection_ctx`, `ContextValue`, `synthetic_request`, `set_default_app`, `push_overrides`, `override_app`, `ValueOverride`, `FactoryOverride` |
+| Contexts and overrides | `InjectionContext`, `injection_ctx`, `ContextValue`, `synthetic_request`, `set_default_app`, `lifespan_ctx`, `push_overrides`, `override_app`, `ValueOverride`, `FactoryOverride` |
 | FastAPI integration | `add_injection` |
 | Errors | `InjectedError` - the base of every error below - `DependencyResolutionError`, `NoInjectionContextError`, `NotADependencyError`, `UnboundContextError`, `UnnamedParamError`, `UnsetContextValueError` |
 

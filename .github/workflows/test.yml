@@ -17,7 +17,7 @@ jobs:
       matrix:
         python-version: ["3.12", "3.13", "3.14", "3.15"]
         # the lowest supported version, and the one in uv.lock
-        fastapi-version: ["0.163.0", "locked"]
+        fastapi-version: ["0.166.0", "locked"]
 
     steps:
       - uses: actions/checkout@v7
