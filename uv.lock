@@ -204,7 +204,7 @@ wheels = [
 
 [[package]]
 name = "fastapi-injected"
-version = "0.6.0"
+version = "0.6.1"
 source = { editable = "." }
 dependencies = [
     { name = "fastapi" },
@@ -843,7 +843,7 @@ wheels = [
 
 [[package]]
 name = "virtualenv"
-version = "21.17.0"
+version = "21.17.1"
 source = { registry = "https://pypi.org/simple" }
 dependencies = [
     { name = "distlib" },
@@ -852,7 +852,7 @@ dependencies = [
     { name = "platformdirs" },
     { name = "python-discovery" },
 ]
-sdist = { url = "https://files.pythonhosted.org/packages/47/77/f1cb571f5845aaa6ae7a846a9a3b8a1b16d7050efdf202895268a13a58a5/virtualenv-21.17.0.tar.gz", hash = "sha256:8d3bca9909065800ebca3eb222c9dbebef2ab01d9512c18c0a995957e827d144", size = 3061033, upload-time = "2026-12-09T02:48:33.439Z" }
+sdist = { url = "https://files.pythonhosted.org/packages/49/15/eb518b7ff84301d26deec854fb79c79835862a55b36e1c254236ecb95874/virtualenv-21.17.1.tar.gz", hash = "sha256:e8a04a0e78bd20b30d4c240c7b67fdb763f3d0bb84bb6cf845666d47784e7754", size = 3062382, upload-time = "2026-12-09T18:25:46.339Z" }
 wheels = [
-    { url = "https://files.pythonhosted.org/packages/5f/8b/d80188e843199c927159738580335ee02c72eaeee21ad0a159b593294838/virtualenv-21.17.0-py3-none-any.whl", hash = "sha256:3556e39823d66ebc10ee1bb9e946613b4cec6d0ebc9ee1faa094c266cdeb0143", size = 3011780, upload-time = "2026-12-09T02:48:31.659Z" },
+    { url = "https://files.pythonhosted.org/packages/26/75/f36ae1c1a5f74911c5332c818d19a85b931bc96ecd543ad172decbcda9e0/virtualenv-21.17.1-py3-none-any.whl", hash = "sha256:0be32e2cdd137f3691eba6c7fd830f3dfc9fd73418c1c0e893c18560790e22b3", size = 3012174, upload-time = "2026-12-09T18:25:43.807Z" },
 ]
