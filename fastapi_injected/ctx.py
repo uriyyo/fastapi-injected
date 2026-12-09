@@ -14,6 +14,7 @@ from dataclasses import dataclass, field, replace
 from types import TracebackType
 from typing import Any, Self, cast
 from urllib.parse import urlencode
+from weakref import WeakKeyDictionary
 
 from anyio import CancelScope
 from fastapi import FastAPI, Request, WebSocket
@@ -42,6 +43,9 @@ class UnboundContextError(InjectedError):
 
 
 _SYNTHETIC_REQUEST_KEY = "__fastapi_injected_synthetic_request__"
+
+# what the lifespan of an app yielded, kept while it runs
+lifespan_states: WeakKeyDictionary[FastAPI, Mapping[str, Any]] = WeakKeyDictionary()
 
 
 class _SyntheticScope(dict[str, Any]):
@@ -122,6 +126,10 @@ def _dummy_request(
 
     if app is not None:
         scope["app"] = app
+
+        # a server hands every request a copy of the lifespan state
+        if (state := lifespan_states.get(app)) is not None:
+            scope["state"] = {**state}
 
     if extra_scope:
         scope.update(extra_scope)
@@ -376,6 +384,19 @@ def set_default_app(app: FastAPI | None, /) -> AbstractContextManager[FastAPI | 
     return set_var(_default_app, app)
 
 
+@asynccontextmanager
+async def lifespan_ctx(app: FastAPI, /) -> AsyncGenerator[None]:
+    # runs the lifespan where no server does
+    async with app.router.lifespan_context(app) as state:
+        lifespan_states[app] = state or {}
+
+        try:
+            with set_default_app(app):
+                yield
+        finally:
+            lifespan_states.pop(app, None)
+
+
 def _scope_app(request: BoundConnection | None, /) -> HasDependencyOverrides | None:
     match request.scope.get("app") if request is not None else None:
         case HasDependencyOverrides() as app:
@@ -533,6 +554,8 @@ __all__ = [
     "UnsetContextValueError",
     "ensure_injection_ctx",
     "injection_ctx",
+    "lifespan_ctx",
+    "lifespan_states",
     "set_default_app",
     "synthetic_request",
 ]
